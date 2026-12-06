@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VEYRA — Design Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --d1:#202923; --d2:#30443A; --d3:#52675A; --d4:#87968C;
+    --g1:#555D59; --g2:#858B87; --g3:#B8BCB9; --g4:#E0E2E0;
+    --radius-s:6px; --radius-m:10px; --radius-l:14px;
+    --shadow-1:0 4px 16px rgba(16,20,17,0.35);
+    --shadow-2:0 8px 28px rgba(16,20,17,0.45);
+    --sidebar-w:252px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--d1);
+    color:var(--g4);
+    font-family:'Inter',sans-serif;
+    font-size:14px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,h4{font-family:'Poppins',sans-serif;margin:0;color:var(--g4);font-weight:600;}
+  p{margin:0;}
+  a{color:inherit;text-decoration:none;}
+  button{font-family:'Inter',sans-serif;cursor:pointer;}
+  ::selection{background:var(--d4);color:var(--d1);}
+  ::-webkit-scrollbar{width:8px;height:8px;}
+  ::-webkit-scrollbar-track{background:var(--d2);}
+  ::-webkit-scrollbar-thumb{background:var(--g1);border-radius:8px;}
+
+  svg.icon{width:18px;height:18px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+  svg.icon.filled{fill:currentColor;stroke:none;}
+
+  /* ===== Preview Switcher ===== */
+  .preview-switcher{
+    position:sticky;top:0;z-index:500;
+    display:flex;gap:6px;flex-wrap:wrap;align-items:center;
+    background:var(--d1);
+    border-bottom:1px solid var(--g1);
+    padding:12px 18px;
+  }
+  .preview-switcher .label{
+    font-family:'Poppins',sans-serif;font-weight:600;font-size:12px;
+    letter-spacing:.08em;text-transform:uppercase;color:var(--g2);
+    margin-right:8px;
+  }
+  .ps-btn{
+    background:transparent;border:1px solid var(--g1);color:var(--g3);
+    padding:7px 14px;border-radius:999px;font-size:12.5px;font-weight:500;
+    transition:.15s ease;white-space:nowrap;
+  }
+  .ps-btn:hover{border-color:var(--d4);color:var(--g4);}
+  .ps-btn.active{background:var(--d3);border-color:var(--d3);color:var(--g4);}
+
+  .page{display:none;}
+  .page.active-page{display:block;}
+
+  /* ===== App Shell (sidebar + topbar) ===== */
+  .app-shell{display:flex;min-height:calc(100vh - 53px);}
+  .sidebar{
+    width:var(--sidebar-w);flex-shrink:0;background:var(--d2);
+    border-right:1px solid var(--g1);
+    display:flex;flex-direction:column;
+    padding:22px 14px;position:sticky;top:53px;height:calc(100vh - 53px);
+  }
+  .brand{display:flex;align-items:center;gap:10px;padding:4px 10px 24px;}
+  .brand-mark{
+    width:34px;height:34px;border-radius:9px;background:var(--d3);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Poppins';font-weight:700;color:var(--g4);font-size:15px;
+    border:1px solid var(--d4);
+  }
+  .brand-name{font-family:'Poppins';font-weight:700;font-size:18px;letter-spacing:.03em;color:var(--g4);}
+  .nav-group-label{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--g1);font-weight:600;padding:14px 12px 6px;}
+  .nav-item{
+    display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:var(--radius-s);
+    color:var(--g3);font-size:13.5px;font-weight:500;margin-bottom:2px;
+    border-left:3px solid transparent;transition:.15s ease;
+  }
+  .nav-item:hover{background:rgba(135,150,140,0.08);color:var(--g4);}
+  .nav-item.active{background:rgba(82,103,90,0.35);color:var(--g4);border-left-color:var(--d4);}
+  .nav-item svg{color:var(--g2);}
+  .nav-item.active svg, .nav-item:hover svg{color:var(--d4);}
+  .sidebar-footer{margin-top:auto;padding-top:14px;border-top:1px solid var(--g1);}
+
+  .app-main{flex:1;min-width:0;display:flex;flex-direction:column;}
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:14px 26px;border-bottom:1px solid var(--g1);background:var(--d1);
+    position:sticky;top:53px;z-index:50;
+  }
+  .topbar-left{display:flex;flex-direction:column;gap:2px;min-width:0;}
+  .breadcrumb{font-size:11.5px;color:var(--g2);}
+  .page-title{font-size:19px;}
+  .topbar-right{display:flex;align-items:center;gap:14px;}
+  .search-bar{
+    display:flex;align-items:center;gap:8px;background:var(--d2);
+    border:1px solid var(--g1);border-radius:var(--radius-m);
+    padding:8px 12px;width:230px;color:var(--g2);
+  }
+  .search-bar input{
+    background:none;border:none;outline:none;color:var(--g4);font-size:13px;width:100%;
+  }
+  .search-bar input::placeholder{color:var(--g2);}
+  .icon-btn{
+    position:relative;width:38px;height:38px;border-radius:var(--radius-s);
+    background:var(--d2);border:1px solid var(--g1);color:var(--g3);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .icon-btn:hover{border-color:var(--d4);color:var(--g4);}
+  .dot-badge{
+    position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;
+    background:var(--d4);border:1.5px solid var(--d1);
+  }
+  .avatar{
+    width:38px;height:38px;border-radius:50%;background:var(--d3);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Poppins';font-weight:600;font-size:13px;color:var(--g4);
+    border:1px solid var(--d4);
+  }
+  .user-chip{display:flex;align-items:center;gap:10px;cursor:pointer;}
+  .user-meta{display:flex;flex-direction:column;line-height:1.25;}
+  .user-name{font-size:13px;font-weight:600;color:var(--g4);}
+  .user-role{font-size:11px;color:var(--g2);}
+
+  .content{padding:26px;}
+  .welcome-row{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:14px;margin-bottom:22px;}
+  .welcome-row h1{font-size:23px;}
+  .welcome-sub{color:var(--g3);font-size:13.5px;margin-top:4px;}
+
+  /* ===== Buttons ===== */
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;border-radius:var(--radius-s);
+    padding:10px 18px;font-size:13px;font-weight:600;border:1px solid transparent;
+    transition:.15s ease;
+  }
+  .btn-primary{background:var(--d3);color:var(--g4);}
+  .btn-primary:hover{background:var(--d4);color:var(--d1);}
+  .btn-secondary{background:transparent;border-color:var(--g1);color:var(--g3);}
+  .btn-secondary:hover{border-color:var(--d4);color:var(--g4);}
+  .btn-ghost{background:transparent;color:var(--g3);padding:10px 12px;}
+  .btn-ghost:hover{color:var(--g4);}
+  .btn-sm{padding:7px 12px;font-size:12px;}
+
+  /* ===== Cards ===== */
+  .card{
+    background:var(--d2);border:1px solid var(--g1);border-radius:var(--radius-m);
+    padding:18px;box-shadow:var(--shadow-1);
+  }
+  .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px;}
+  .stat-card{
+    background:var(--d2);border:1px solid var(--g1);border-radius:var(--radius-m);
+    padding:18px;display:flex;flex-direction:column;gap:10px;transition:.15s ease;
+  }
+  .stat-card:hover{transform:translateY(-2px);border-color:var(--d4);box-shadow:var(--shadow-2);}
+  .stat-top{display:flex;justify-content:space-between;align-items:flex-start;}
+  .stat-icon{
+    width:36px;height:36px;border-radius:var(--radius-s);background:var(--d3);
+    display:flex;align-items:center;justify-content:center;color:var(--g4);
+  }
+  .stat-label{font-size:12px;color:var(--g2);font-weight:500;}
+  .stat-value{font-family:'Poppins';font-size:24px;font-weight:600;color:var(--g4);}
+  .stat-delta{font-size:11.5px;color:var(--g3);display:flex;align-items:center;gap:4px;}
+
+  .grid-2{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;margin-bottom:20px;}
+  .card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+  .card-head h3{font-size:15px;}
+  .card-head .meta{font-size:12px;color:var(--g2);}
+
+  /* ===== Chart (palette-only) ===== */
+  .chart-wrap{height:210px;display:flex;align-items:flex-end;gap:10px;padding-top:10px;}
+  .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end;}
+  .bar{width:100%;max-width:26px;border-radius:5px 5px 0 0;background:var(--d3);position:relative;transition:.2s ease;}
+  .bar:hover{background:var(--d4);}
+  .bar.alt{background:var(--g1);}
+  .bar.alt:hover{background:var(--g2);}
+  .bar-label{font-size:10.5px;color:var(--g2);}
+  .legend{display:flex;gap:16px;margin-top:14px;font-size:11.5px;color:var(--g3);}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .legend i{width:9px;height:9px;border-radius:2px;display:inline-block;}
+
+  .account-overview{display:flex;flex-direction:column;gap:14px;}
+  .overview-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--g1);}
+  .overview-row:last-child{border-bottom:none;}
+  .overview-row .l{color:var(--g3);font-size:12.5px;}
+  .overview-row .v{font-weight:600;color:var(--g4);font-size:13.5px;}
+
+  /* ===== Tables ===== */
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  thead th{
+    text-align:left;font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--g2);font-weight:600;padding:10px 14px;border-bottom:1px solid var(--g1);
+  }
+  tbody td{padding:13px 14px;border-bottom:1px solid rgba(85,93,89,0.4);color:var(--g3);}
+  tbody tr:hover{background:rgba(135,150,140,0.06);}
+  tbody tr:last-child td{border-bottom:none;}
+  .cell-main{color:var(--g4);font-weight:500;}
+  .table-wrap{overflow-x:auto;}
+
+  /* ===== Badges ===== */
+  .badge{
+    display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:999px;
+    font-size:11px;font-weight:600;letter-spacing:.02em;
+  }
+  .badge svg{width:11px;height:11px;}
+  .badge-approved{background:rgba(82,103,90,0.35);color:var(--g4);border:1px solid var(--d3);}
+  .badge-pending{background:rgba(135,139,135,0.25);color:var(--g3);border:1px solid var(--g1);}
+  .badge-rejected{background:rgba(85,93,89,0.5);color:var(--g4);border:1px solid var(--g2);}
+  .badge-review{background:rgba(32,41,35,0.6);color:var(--g3);border:1px dashed var(--g2);}
+
+  /* ===== Activity list ===== */
+  .activity-item{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--g1);}
+  .activity-item:last-child{border-bottom:none;}
+  .activity-dot{width:30px;height:30px;border-radius:50%;background:var(--d3);flex-shrink:0;display:flex;align-items:center;justify-content:center;color:var(--g4);}
+  .activity-text{font-size:12.5px;color:var(--g3);}
+  .activity-text b{color:var(--g4);font-weight:600;}
+  .activity-time{font-size:11px;color:var(--g1);margin-top:2px;}
+
+  .quick-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;}
+
+  /* ===== Forms ===== */
+  .field{margin-bottom:16px;}
+  .field label{display:block;font-size:12.5px;font-weight:600;color:var(--g3);margin-bottom:7px;}
+  .field .hint{font-size:11px;color:var(--g2);margin-top:5px;}
+  input[type=text], input[type=email], input[type=password], input[type=number], select, textarea{
+    width:100%;background:var(--d1);border:1px solid var(--g1);border-radius:var(--radius-s);
+    padding:11px 13px;color:var(--g4);font-size:13.5px;font-family:'Inter';outline:none;transition:.15s ease;
+  }
+  input:focus, select:focus, textarea:focus{border-color:var(--d4);box-shadow:0 0 0 3px rgba(135,150,140,0.15);}
+  input::placeholder, textarea::placeholder{color:var(--g1);}
+  .select-wrap{position:relative;}
+  .select-wrap svg{position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--g2);}
+  select{appearance:none;}
+  .field.error input{border-color:var(--g2);}
+  .error-msg{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--g3);margin-top:6px;}
+  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .toggle-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;}
+  .switch{width:40px;height:22px;border-radius:999px;background:var(--g1);position:relative;cursor:pointer;flex-shrink:0;}
+  .switch.on{background:var(--d3);}
+  .switch::after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--g4);transition:.15s ease;}
+  .switch.on::after{left:20px;}
+
+  /* ===== Auth pages ===== */
+  .auth-page{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:40px 18px;background:
+    radial-gradient(circle at 20% 15%, rgba(82,103,90,0.22), transparent 45%),
+    radial-gradient(circle at 85% 85%, rgba(135,150,140,0.12), transparent 40%), var(--d1);}
+  .auth-card{width:100%;max-width:420px;background:var(--d2);border:1px solid var(--g1);border-radius:var(--radius-l);padding:38px 34px;box-shadow:var(--shadow-2);}
+  .auth-brand{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:22px;}
+  .auth-title{font-size:21px;text-align:center;}
+  .auth-sub{text-align:center;color:var(--g3);font-size:12.5px;margin-top:6px;margin-bottom:26px;}
+  .auth-divider{display:flex;align-items:center;gap:10px;color:var(--g1);font-size:11px;margin:18px 0;}
+  .auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:var(--g1);}
+  .auth-foot{text-align:center;font-size:12.5px;color:var(--g3);margin-top:18px;}
+  .auth-foot a{color:var(--g4);font-weight:600;border-bottom:1px solid var(--d4);}
+  .pass-toggle{position:relative;}
+  .pass-toggle svg{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--g2);cursor:pointer;}
+  .strength-bar{display:flex;gap:4px;margin-top:8px;}
+  .strength-bar i{height:4px;flex:1;border-radius:2px;background:var(--g1);}
+  .strength-bar.s1 i:nth-child(1){background:var(--g2);}
+  .strength-bar.s2 i:nth-child(1),.strength-bar.s2 i:nth-child(2){background:var(--d3);}
+  .strength-bar.s3 i{background:var(--d4);}
+
+  /* ===== MFA ===== */
+  .otp-row{display:flex;gap:9px;justify-content:center;margin:22px 0 8px;}
+  .otp-row input{
+    width:42px;height:50px;text-align:center;font-size:18px;font-family:'Poppins';font-weight:600;
+    background:var(--d1);border:1px solid var(--g1);border-radius:var(--radius-s);color:var(--g4);
+  }
+  .otp-row input:focus{border-color:var(--d4);}
+
+  /* ===== Loan tracker stepper ===== */
+  .stepper{display:flex;align-items:center;margin:24px 0 30px;}
+  .step{display:flex;flex-direction:column;align-items:center;flex:1;position:relative;}
+  .step-circle{width:34px;height:34px;border-radius:50%;background:var(--d2);border:2px solid var(--g1);display:flex;align-items:center;justify-content:center;color:var(--g2);font-weight:600;font-size:13px;z-index:2;}
+  .step.done .step-circle{background:var(--d3);border-color:var(--d3);color:var(--g4);}
+  .step.current .step-circle{border-color:var(--d4);color:var(--g4);}
+  .step-label{font-size:11.5px;color:var(--g3);margin-top:8px;text-align:center;}
+  .step-line{position:absolute;top:17px;left:-50%;width:100%;height:2px;background:var(--g1);z-index:1;}
+  .step:first-child .step-line{display:none;}
+  .step.done .step-line{background:var(--d3);}
+
+  /* ===== Empty / loading states ===== */
+  .empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:50px 20px;text-align:center;color:var(--g2);}
+  .empty-state svg{width:46px;height:46px;color:var(--g1);margin-bottom:14px;}
+  .empty-state h4{color:var(--g3);font-size:14px;margin-bottom:6px;}
+  .empty-state p{font-size:12.5px;max-width:260px;}
+  .spinner{width:28px;height:28px;border-radius:50%;border:3px solid var(--g1);border-top-color:var(--d4);animation:spin 0.8s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .loading-row{display:flex;align-items:center;gap:12px;color:var(--g3);font-size:12.5px;padding:20px 0;justify-content:center;}
+  .skeleton{background:linear-gradient(90deg, var(--d2) 25%, var(--g1) 37%, var(--d2) 63%);background-size:400% 100%;animation:shimmer 1.4s ease infinite;border-radius:6px;}
+  @keyframes shimmer{0%{background-position:100% 0;}100%{background-position:-100% 0;}}
+
+  /* ===== Modal ===== */
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(16,20,17,0.6);z-index:900;align-items:center;justify-content:center;}
+  .modal-overlay.open{display:flex;}
+  .modal{width:100%;max-width:420px;background:var(--d2);border:1px solid var(--g1);border-radius:var(--radius-l);padding:26px;box-shadow:var(--shadow-2);}
+  .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+  .modal-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:22px;}
+
+  /* ===== Notification panel ===== */
+  .notif-panel{position:absolute;top:48px;right:0;width:310px;background:var(--d2);border:1px solid var(--g1);border-radius:var(--radius-m);box-shadow:var(--shadow-2);display:none;z-index:200;}
+  .notif-panel.open{display:block;}
+  .notif-head{padding:14px 16px;border-bottom:1px solid var(--g1);font-weight:600;font-size:13px;}
+  .notif-item{display:flex;gap:10px;padding:12px 16px;border-bottom:1px solid var(--g1);}
+  .notif-item:last-child{border-bottom:none;}
+  .notif-dot{width:8px;height:8px;border-radius:50%;background:var(--d4);margin-top:5px;flex-shrink:0;}
+
+  .mobile-toggle{display:none;background:var(--d2);border:1px solid var(--g1);border-radius:var(--radius-s);width:36px;height:36px;color:var(--g3);align-items:center;justify-content:center;}
+
+  footer.page-foot{padding:18px 26px;color:var(--g1);font-size:11.5px;text-align:center;}
+
+  /* ===== Responsive ===== */
+  @media (max-width:980px){
+    .stat-grid{grid-template-columns:repeat(2,1fr);}
+    .grid-2{grid-template-columns:1fr;}
+    .field-row{grid-template-columns:1fr;}
+  }
+  @media (max-width:760px){
+    .sidebar{position:fixed;left:-260px;top:53px;height:calc(100vh - 53px);z-index:400;transition:.2s ease;box-shadow:var(--shadow-2);}
+    .sidebar.open{left:0;}
+    .mobile-toggle{display:flex;}
+    .search-bar{display:none;}
+    .stat-grid{grid-template-columns:1fr;}
+    .content{padding:18px;}
+    .topbar{padding:12px 16px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= PREVIEW SWITCHER ================= -->
+<div class="preview-switcher">
+  <span class="label">Veyra · Preview</span>
+  <button class="ps-btn active" data-target="page-main">Main Dashboard</button>
+  <button class="ps-btn" data-target="page-login">Login</button>
+  <button class="ps-btn" data-target="page-register">Register</button>
+  <button class="ps-btn" data-target="page-mfa">MFA Verification</button>
+  <button class="ps-btn" data-target="page-customer">Customer Dashboard</button>
+  <button class="ps-btn" data-target="page-loan-form">Loan Application</button>
+  <button class="ps-btn" data-target="page-loan-tracking">Loan Tracking</button>
+  <button class="ps-btn" data-target="page-loan-officer">Loan Officer</button>
+  <button class="ps-btn" data-target="page-auditor">Auditor</button>
+  <button class="ps-btn" data-target="page-admin">IT Admin</button>
+</div>
+
+<!-- ============ ICON DEFS (reused via <use>) ============ -->
+<svg width="0" height="0" style="position:absolute">
+<defs>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h9l5 5v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M9 12h7M9 16h7M9 8h3"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2h2a1 1 0 0 1 1 1v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/><circle cx="16" cy="14" r="1.3"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 7h13l-3-3M20 17H7l3 3"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6Z"/><path d="M10 20a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M11 20V4M18 20v-7"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5l8-3Z"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 12h5l2 3h4l2-3h5"/><path d="M5 5h14l2 7v7a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-7l2-7Z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 2L2 21h20L12 2Z"/><path d="M12 9v5M12 17h.01"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M1.5 12S5 5 12 5s10.5 7 10.5 7-3.5 7-10.5 7S1.5 12 1.5 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+</defs>
+</svg>
+
+<!-- ======================================================= -->
+<!-- MAIN DASHBOARD (section 5)                               -->
+<!-- ======================================================= -->
+<div id="page-main" class="page active-page">
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark">V</div><span class="brand-name">VEYRA</span></div>
+    <nav>
+      <div class="nav-item active"><svg class="icon"><use href="#i-grid"/></svg>Dashboard</div>
+      <div class="nav-item"><svg class="icon"><use href="#i-doc"/></svg>Loan Applications</div>
+      <div class="nav-item"><svg class="icon"><use href="#i-wallet"/></svg>My Loans</div>
+      <div class="nav-item"><svg class="icon"><use href="#i-swap"/></svg>Transactions</div>
+      <div class="nav-item"><svg class="icon"><use href="#i-bell"/></svg>Notifications</div>
+      <div class="nav-item"><svg class="icon"><use href="#i-clock"/></svg>Activity History</div>
+      <div class="nav-item"><svg class="icon"><use href="#i-user"/></svg>Profile</div>
+      <div class="nav-item"><svg class="icon"><use href="#i-gear"/></svg>Settings</div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="nav-item"><svg class="icon"><use href="#i-logout"/></svg>Logout</div>
+    </div>
+  </aside>
+
+  <div class="app-main">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <button class="mobile-toggle" onclick="document.querySelector('#page-main .sidebar').classList.toggle('open')"><svg class="icon"><use href="#i-grid"/></svg></button>
+        <div class="topbar-left">
+          <span class="breadcrumb">Home / Overview</span>
+          <h1 class="page-title">Dashboard</h1>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="search-bar"><svg class="icon"><use href="#i-search"/></svg><input type="text" placeholder="Search applications, customers…"></div>
+        <div style="position:relative;">
+          <button class="icon-btn" onclick="document.getElementById('notifPanel').classList.toggle('open')">
+            <svg class="icon"><use href="#i-bell"/></svg><span class="dot-badge"></span>
+          </button>
+          <div class="notif-panel" id="notifPanel">
+            <div class="notif-head">Notifications</div>
+            <div class="notif-item"><span class="notif-dot"></span><div><p style="color:var(--g4);font-size:12.5px;">Loan #LN-2291 approved</p><p class="activity-time">2 hours ago</p></div></div>
+            <div class="notif-item"><span class="notif-dot"></span><div><p style="color:var(--g4);font-size:12.5px;">New document request</p><p class="activity-time">Yesterday</p></div></div>
+            <div class="notif-item"><div style="width:8px;"></div><div><p style="color:var(--g3);font-size:12.5px;">Profile verified successfully</p><p class="activity-time">3 days ago</p></div></div>
+          </div>
+        </div>
+        <div class="user-chip">
+          <div class="avatar">RK</div>
+          <div class="user-meta"><span class="user-name">Riaz Khan</span><span class="user-role">Customer</span></div>
+          <svg class="icon" style="width:14px;height:14px;"><use href="#i-chevron"/></svg>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="welcome-row">
+        <div>
+          <h1>Welcome back, Riaz 👋</h1>
+          <p class="welcome-sub">Here's what's happening with your loans today, Friday 6 December 2026.</p>
+        </div>
+        <button class="btn btn-primary"><svg class="icon" style="width:15px;height:15px;"><use href="#i-plus"/></svg>New Application</button>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-top"><div class="stat-icon"><svg class="icon"><use href="#i-doc"/></svg></div></div>
+          <span class="stat-label">Total Applications</span>
+          <span class="stat-value">128</span>
+          <span class="stat-delta">▲ 8 this month</span>
+        </div>
+        <div class="stat-card">
+          <div class="stat-top"><div class="stat-icon"><svg class="icon"><use href="#i-check"/></svg></div></div>
+          <span class="stat-label">Approved Loans</span>
+          <span class="stat-value">94</span>
+          <span class="stat-delta">73% approval rate</span>
+        </div>
+        <div class="stat-card">
+          <div class="stat-top"><div class="stat-icon"><svg class="icon"><use href="#i-clock"/></svg></div></div>
+          <span class="stat-label">Pending Applications</span>
+          <span class="stat-value">21</span>
+          <span class="stat-delta">Avg. 3.2 days review</span>
+        </div>
+        <div class="stat-card">
+          <div class="stat-top"><div class="stat-icon"><svg class="icon"><use href="#i-wallet"/></svg></div></div>
+          <span class="stat-label">Outstanding Balance</span>
+          <span class="stat-value">Rs 842,500</span>
+          <span class="stat-delta">Next due 14 Dec</span>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h3>Loan Activity</h3><span class="meta">Last 7 months</span></div>
+          <div class="chart-wrap">
+            <div class="bar-col"><div class="bar" style="height:45%"></div><span class="bar-label">Jun</span></div>
+            <div class="bar-col"><div class="bar alt" style="height:62%"></div><span class="bar-label">Jul</span></div>
+            <div class="bar-col"><div class="bar" style="height:38%"></div><span class="bar-label">Aug</span></div>
+            <div class="bar-col"><div class="bar alt" style="height:80%"></div><span class="bar-label">Sep</span></div>
+            <div class="bar-col"><div class="bar" style="height:58%"></div><span class="bar-label">Oct</span></div>
+            <div class="bar-col"><div class="bar alt" style="height:70%"></div><span class="bar-label">Nov</span></div>
+            <div class="bar-col"><div class="bar" style="height:92%"></div><span class="bar-label">Dec</span></div>
+          </div>
+          <div class="legend"><span><i style="background:var(--d3)"></i>Disbursed</span><span><i style="background:var(--g1)"></i>Repaid</span></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Account Overview</h3></div>
+          <div class="account-overview">
+            <div class="overview-row"><span class="l">Account Tier</span><span class="v">Premium</span></div>
+            <div class="overview-row"><span class="l">Credit Score</span><span class="v">742 / 850</span></div>
+            <div class="overview-row"><span class="l">Active Loans</span><span class="v">2</span></div>
+            <div class="overview-row"><span class="l">Member Since</span><span class="v">Mar 2024</span></div>
+            <div class="overview-row"><span class="l">KYC Status</span><span class="badge badge-approved"><svg><use href="#i-check"/></svg>Verified</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h3>Recent Loan Applications</h3><a href="#" class="btn btn-ghost btn-sm">View all</a></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Application ID</th><th>Type</th><th>Amount</th><th>Date</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td class="cell-main">LN-2291</td><td>Personal</td><td>Rs 150,000</td><td>02 Dec 2026</td><td><span class="badge badge-approved"><svg><use href="#i-check"/></svg>Approved</span></td></tr>
+                <tr><td class="cell-main">LN-2288</td><td>Business</td><td>Rs 420,000</td><td>29 Nov 2026</td><td><span class="badge badge-review"><svg><use href="#i-clock"/></svg>Under Review</span></td></tr>
+                <tr><td class="cell-main">LN-2275</td><td>Personal</td><td>Rs 75,000</td><td>21 Nov 2026</td><td><span class="badge badge-pending"><svg><use href="#i-clock"/></svg>Pending</span></td></tr>
+                <tr><td class="cell-main">LN-2260</td><td>Education</td><td>Rs 200,000</td><td>14 Nov 2026</td><td><span class="badge badge-rejected"><svg><use href="#i-x"/></svg>Rejected</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Recent Activity</h3></div>
+          <div class="activity-item"><div class="activity-dot"><svg class="icon" style="width:15px;height:15px;"><use href="#i-check"/></svg></div><div><p class="activity-text"><b>Loan LN-2291</b> was approved</p><p class="activity-time">2 hours ago</p></div></div>
+          <div class="activity-item"><div class="activity-dot"><svg class="icon" style="width:15px;height:15px;"><use href="#i-doc"/></svg></div><div><p class="activity-text">Document uploaded for <b>LN-2288</b></p><p class="activity-time">Yesterday, 4:12 PM</p></div></div>
+          <div class="activity-item"><div class="activity-dot"><svg class="icon" style="width:15px;height:15px;"><use href="#i-user"/></svg></div><div><p class="activity-text">Profile details updated</p><p class="activity-time">3 days ago</p></div></div>
+          <div class="quick-actions">
+            <button class="btn btn-secondary btn-sm">Download Statement</button>
+            <button class="btn btn-secondary btn-sm">Contact Support</button>
+          </div>
+        </div>
+      </div>
+    </main>
+    <footer class="page-foot">VEYRA Micro-Finance · Design Preview · All data shown is fictional</footer>
+  </div>
+</div>
+</div>
+
+<!-- ======================================================= -->
+<!-- LOGIN PAGE                                               -->
+<!-- ======================================================= -->
+<div id="page-login" class="page">
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-brand"><div class="brand-mark">V</div><span class="brand-name">VEYRA</span></div>
+    <h2 class="auth-title">Welcome back</h2>
+    <p class="auth-sub">Log in to manage your loans and account</p>
+    <div class="field">
+      <label>Email Address</label>
+      <input type="text" placeholder="you@example.com">
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <div class="pass-toggle">
+        <input type="password" placeholder="Enter your password" id="loginPass">
+        <svg class="icon" onclick="togglePass('loginPass', this)"><use href="#i-eye"/></svg>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:-4px 0 18px;">
+      <label style="display:flex;align-items:center;gap:7px;font-size:12px;color:var(--g3);"><input type="checkbox" style="width:auto;">Remember me</label>
+      <a href="#" style="font-size:12px;color:var(--g4);border-bottom:1px solid var(--d4);">Forgot password?</a>
+    </div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;">Log In</button>
+    <div class="auth-divider">OR</div>
+    <button class="btn btn-secondary" style="width:100%;justify-content:center;"><svg class="icon"><use href="#i-shield"/></svg>Use Security Key</button>
+    <p class="auth-foot">New to VEYRA? <a href="#">Create an account</a></p>
+  </div>
+</div>
+</div>
+
+<!-- ======================================================= -->
+<!-- REGISTRATION PAGE                                        -->
+<!-- ======================================================= -->
+<div id="page-register" class="page">
+<div class="auth-page">
+  <div class="auth-card" style="max-width:460px;">
+    <div class="auth-brand"><div class="brand-mark">V</div><span class="brand-name">VEYRA</span></div>
+    <h2 class="auth-title">Create your account</h2>
+    <p class="auth-sub">Start managing your finances with VEYRA</p>
+    <div class="field-row">
+      <div class="field"><label>Full Name</label><input type="text" placeholder="Ayesha Malik"></div>
+      <div class="field"><label>Phone Number</label><input type="text" placeholder="+92 3XX XXXXXXX"></div>
+    </div>
+    <div class="field error">
+      <label>Email Address</label>
+      <input type="text" placeholder="you@example.com" value="ayesha.malik@mail">
+      <div class="error-msg"><svg class="icon" style="width:13px;height:13px;"><use href="#i-warn"/></svg>Please enter a valid email address.</div>
+    </div>
+    <div class="field">
+      <label>Create Password</label>
+      <div class="pass-toggle"><input type="password" placeholder="Minimum 8 characters" id="regPass"><svg class="icon" onclick="togglePass('regPass', this)"><use href="#i-eye"/></svg></div>
+      <div class="strength-bar s2"><i></i><i></i><i></i></div>
+      <div class="hint">Strength: Medium — add a symbol to strengthen it further.</div>
+    </div>
+    <div class="toggle-row">
+      <span style="font-size:12.5px;color:var(--g3);">I agree to the Terms of Service & Privacy Policy</span>
+      <div class="switch on"></div>
+    </div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:6px;">Create Account</button>
+    <p class="auth-foot">Already have an account? <a href="#">Log in</a></p>
+  </div>
+</div>
+</div>
+
+<!-- ======================================================= -->
+<!-- MFA VERIFICATION PAGE                                    -->
+<!-- ======================================================= -->
+<div id="page-mfa" class="page">
+<div class="auth-page">
+  <div class="auth-card" style="text-align:center;">
+    <div class="auth-brand" style="justify-content:center;"><div class="stat-icon" style="width:52px;height:52px;border-radius:50%;margin:0 auto;"><svg class="icon" style="width:24px;height:24px;"><use href="#i-shield"/></svg></div></div>
+    <h2 class="auth-title">Two-factor verification</h2>
+    <p class="auth-sub">Enter the 6-digit code from your authenticator app</p>
+    <div class="otp-row">
+      <input type="text" maxlength="1" value="4"><input type="text" maxlength="1" value="2"><input type="text" maxlength="1" value="9"><input type="text" maxlength="1"><input type="text" maxlength="1"><input type="text" maxlength="1">
+    </div>
+    <p style="font-size:11.5px;color:var(--g2);margin-bottom:22px;">Code expires in <span style="color:var(--g4);font-weight:600;">00:48</span></p>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;">Verify & Continue</button>
+    <p class="auth-foot" style="margin-top:16px;">Didn't get a code? <a href="#">Resend</a></p>
+  </div>
+</div>
+</div>
+
+<!-- ======================================================= -->
+<!-- CUSTOMER DASHBOARD (focused view)                        -->
+<!-- ======================================================= -->
+<div id="page-customer" class="page">
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark">V</div><span class="brand-name">VEYRA</span></div>
+    <nav>
+      <div class="nav-item active"><svg class="icon"><use href="#i-grid"/></svg>My Loans</div>
+      <div class="nav-item"><svg class="icon"><use href="#i-doc"/></svg>Applications</div>
+      <div class="nav-item"><svg class="icon"><use href="#i-swap"/></svg>Transactions</div>
+      <div class="nav-item"><svg class="icon"><use href="#i-user"/></svg>Profile</div>
+      <div class="nav-item"><svg class="icon"><use href="#i-gear"/></svg>Settings</div>
+    </nav>
+    <div class="sidebar-footer"><div class="nav-item"><svg class="icon"><use href="#i-logout"/></svg>Logout</div></div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <div class="topbar-left"><span class="breadcrumb">Home / My Loans</span><h1 class="page-title">My Loans</h1></div>
+      <div class="topbar-right"><div class="user-chip"><div class="avatar">AM</div><div class="user-meta"><span class="user-name">Ayesha Malik</span><span class="user-role">Customer</span></div></div></div>
+    </header>
+    <main class="content">
+      <div class="grid-2" style="grid-template-columns:1fr 1fr;">
+        <div class="card">
+          <div class="card-head"><h3>Active Loan — Personal</h3><span class="badge badge-approved">On Track</span></div>
+          <div class="account-overview">
+            <div class="overview-row"><span class="l">Principal</span><span class="v">Rs 150,000</span></div>
+            <div class="overview-row"><span class="l">Remaining Balance</span><span class="v">Rs 92,300</span></div>
+            <div class="overview-row"><span class="l">Monthly Installment</span><span class="v">Rs 13,850</span></div>
+            <div class="overview-row"><span class="l">Next Due Date</span><span class="v">14 Dec 2026</span></div>
+          </div>
+          <button class="btn btn-secondary btn-sm" style="margin-top:14px;">View Repayment Schedule</button>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Active Loan — Business</h3><span class="badge badge-review">Review Pending</span></div>
+          <div class="empty-state" style="padding:24px 10px;">
+            <svg><use href="#i-inbox"/></svg>
+            <h4>Awaiting final review</h4>
+            <p>Your business loan application is with a loan officer. You'll be notified once a decision is made.</p>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Transaction History</h3></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Date</th><th>Description</th><th>Type</th><th>Amount</th></tr></thead>
+            <tbody>
+              <tr><td>02 Dec 2026</td><td class="cell-main">Installment Payment — LN-2210</td><td>Repayment</td><td>Rs 13,850</td></tr>
+              <tr><td>02 Nov 2026</td><td class="cell-main">Installment Payment — LN-2210</td><td>Repayment</td><td>Rs 13,850</td></tr>
+              <tr><td>18 Oct 2026</td><td class="cell-main">Loan Disbursement — LN-2210</td><td>Disbursement</td><td>Rs 150,000</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+</div>
+
+<!-- ======================================================= -->
+<!-- LOAN APPLICATION FORM                                    -->
+<!-- ======================================================= -->
+<div id="page-loan-form" class="page">
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark">V</div><span class="brand-name">VEYRA</span></div>
+    <nav>
+      <div class="nav-item"><svg class="icon"><use href="#i-grid"/></svg>Dashboard</div>
+      <div class="nav-item active"><svg class="icon"><use href="#i-doc"/></svg>New Application</div>
+      <div class="nav-item"><svg class="icon"><use href="#i-wallet"/></svg>My Loans</div>
+      <div class="nav-item"><svg class="icon"><use href="#i-user"/></svg>Profile</div>
+    </nav>
+    <div class="sidebar-footer"><div class="nav-item"><svg class="icon"><use href="#i-logout"/></svg>Logout</div></div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar"><div class="topbar-left"><span class="breadcrumb">Home / Applications / New</span><h1 class="page-title">Loan Application</h1></div></header>
+    <main class="content">
+      <div class="card" style="max-width:640px;">
+        <div class="card-head"><h3>Loan Details</h3><span class="meta">Step 1 of 3</span></div>
+        <div class="field">
+          <label>Loan Type</label>
+          <div class="select-wrap"><select><option>Personal Loan</option><option>Business Loan</option><option>Education Loan</option></select><svg class="icon"><use href="#i-chevron"/></svg></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Loan Amount (Rs)</label><input type="text" placeholder="e.g. 150,000"></div>
+          <div class="field"><label>Duration (months)</label><input type="text" placeholder="e.g. 12"></div>
+        </div>
+        <div class="field">
+          <label>Purpose of Loan</label>
+          <textarea rows="4" placeholder="Briefly describe what the loan will be used for…"></textarea>
+        </div>
+        <div class="field">
+          <label>Supporting Documents</label>
+          <div style="border:1px dashed var(--g1);border-radius:var(--radius-s);padding:22px;text-align:center;color:var(--g2);font-size:12.5px;">
+            <svg class="icon" style="margin:0 auto 8px;width:22px;height:22px;"><use href="#i-doc"/></svg>
+            Drag files here or <span style="color:var(--g4);font-weight:600;">browse</span>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:10px;">
+          <button class="btn btn-secondary">Save Draft</button>
+          <button class="btn btn-primary">Continue</button>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+</div>
+
+<!-- ======================================================= -->
+<!-- LOAN APPLICATION TRACKING                                -->
+<!-- ======================================================= -->
+<div id="page-loan-tracking" class="page">
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark">V</div><span class="brand-name">VEYRA</span></div>
+    <nav>
+      <div class="nav-item"><svg class="icon"><use href="#i-grid"/></svg>Dashboard</div>
+      <div class="nav-item active"><svg class="icon"><use href="#i-doc"/></svg>Track Application</div>
+      <div class="nav-item"><svg class="icon"><use href="#i-wallet"/></svg>My Loans</div>
+    </nav>
+  </aside>
+  <div class="app-main">
+    <header class="topbar"><div class="topbar-left"><span class="breadcrumb">Home / Applications / LN-2288</span><h1 class="page-title">Application Status — LN-2288</h1></div><span class="badge badge-review" style="margin-left:auto;"><svg><use href="#i-clock"/></svg>Under Review</span></header>
+    <main class="content">
+      <div class="card">
+        <div class="stepper">
+          <div class="step done"><div class="step-circle"><svg class="icon" style="width:14px;height:14px;"><use href="#i-check"/></svg></div><span class="step-label">Submitted</span></div>
+          <div class="step done"><div class="step-line"></div><div class="step-circle"><svg class="icon" style="width:14px;height:14px;"><use href="#i-check"/></svg></div><span class="step-label">Documents Verified</span></div>
+          <div class="step current"><div class="step-line"></div><div class="step-circle">3</div><span class="step-label">Under Review</span></div>
+          <div class="step"><div class="step-line"></div><div class="step-circle">4</div><span class="step-label">Decision</span></div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h3>Application Summary</h3></div>
+          <div class="account-overview">
+            <div class="overview-row"><span class="l">Loan Type</span><span class="v">Business Loan</span></div>
+            <div class="overview-row"><span class="l">Requested Amount</span><span class="v">Rs 420,000</span></div>
+            <div class="overview-row"><span class="l">Duration</span><span class="v">24 months</span></div>
+            <div class="overview-row"><span class="l">Submitted On</span><span class="v">29 Nov 2026</span></div>
+            <div class="overview-row"><span class="l">Assigned Officer</span><span class="v">M. Tariq</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Timeline</h3></div>
+          <div class="activity-item"><div class="activity-dot"><svg class="icon" style="width:15px;height:15px;"><use href="#i-clock"/></svg></div><div><p class="activity-text">Moved to <b>Under Review</b></p><p class="activity-time">30 Nov 2026, 10:04 AM</p></div></div>
+          <div class="activity-item"><div class="activity-dot"><svg class="icon" style="width:15px;height:15px;"><use href="#i-check"/></svg></div><div><p class="activity-text">Documents <b>verified</b></p><p class="activity-time">29 Nov 2026, 5:40 PM</p></div></div>
+          <div class="activity-item"><div class="activity-dot"><svg class="icon" style="width:15px;height:15px;"><use href="#i-doc"/></svg></div><div><p class="activity-text">Application <b>submitted</b></p><p class="activity-time">29 Nov 2026, 2:15 PM</p></div></div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+</div>
+
+<!-- ======================================================= -->
+<!-- LOAN OFFICER DASHBOARD                                   -->
+<!-- ======================================================= -->
+<div id="page-loan-officer" class="page">
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark">V</div><span class="brand-name">VEYRA</span></div>
+    <div class="nav-group-label">Workspace</div>
+    <nav>
+      <div class="nav-item active"><svg class="icon"><use href="#i-grid"/></svg>Review Queue</div>
+      <div class="nav-item"><svg class="icon"><use href="#i-doc"/></svg>All Applications</div>
+      <div class="nav-item"><svg class="icon"><use href="#i-user"/></svg>Customers</div>
+      <div class="nav-item"><svg class="icon"><use href="#i-gear"/></svg>Settings</div>
+    </nav>
+    <div class="sidebar-footer"><div class="nav-item"><svg class="icon"><use href="#i-logout"/></svg>Logout</div></div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <div class="topbar-left"><span class="breadcrumb">Workspace / Review Queue</span><h1 class="page-title">Loan Officer Dashboard</h1></div>
+      <div class="topbar-right"><div class="user-chip"><div class="avatar">MT</div><div class="user-meta"><span class="user-name">M. Tariq</span><span class="user-role">Loan Officer</span></div></div></div>
+    </header>
+    <main class="content">
+      <div class="stat-grid" style="grid-template-columns:repeat(3,1fr);">
+        <div class="stat-card"><span class="stat-label">Pending Review</span><span class="stat-value">16</span><span class="stat-delta">4 due today</span></div>
+        <div class="stat-card"><span class="stat-label">Approved This Month</span><span class="stat-value">52</span><span class="stat-delta">▲ 12%</span></div>
+        <div class="stat-card"><span class="stat-label">Rejected This Month</span><span class="stat-value">9</span><span class="stat-delta">17% of reviewed</span></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h3>Applications Awaiting Decision</h3>
+          <div style="display:flex;gap:8px;"><button class="btn btn-secondary btn-sm">Filter</button><button class="btn btn-secondary btn-sm">Sort</button></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Customer</th><th>Type</th><th>Amount</th><th>Submitted</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+              <tr><td class="cell-main">LN-2288</td><td>Ayesha Malik</td><td>Business</td><td>Rs 420,000</td><td>29 Nov</td><td><span class="badge badge-review">Under Review</span></td><td><button class="btn btn-secondary btn-sm">Open</button></td></tr>
+              <tr><td class="cell-main">LN-2295</td><td>Hamid Raza</td><td>Personal</td><td>Rs 60,000</td><td>03 Dec</td><td><span class="badge badge-pending">Pending</span></td><td><button class="btn btn-secondary btn-sm">Open</button></td></tr>
+              <tr><td class="cell-main">LN-2297</td><td>Sana Farooq</td><td>Education</td><td>Rs 180,000</td><td>04 Dec</td><td><span class="badge badge-pending">Pending</span></td><td><button class="btn btn-secondary btn-sm">Open</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card" style="margin-top:18px;">
+        <div class="card-head"><h3>LN-2295 — Decision</h3></div>
+        <div class="field"><label>Decision Comment</label><textarea rows="3" placeholder="Add a note explaining your decision…"></textarea></div>
+        <div style="display:flex;gap:10px;">
+          <button class="btn btn-primary"><svg class="icon" style="width:15px;height:15px;"><use href="#i-check"/></svg>Approve</button>
+          <button class="btn btn-secondary"><svg class="icon" style="width:15px;height:15px;"><use href="#i-x"/></svg>Reject</button>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+</div>
+
+<!-- ======================================================= -->
+<!-- AUDITOR DASHBOARD                                        -->
+<!-- ======================================================= -->
+<div id="page-auditor" class="page">
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark">V</div><span class="brand-name">VEYRA</span></div>
+    <div class="nav-group-label">Audit</div>
+    <nav>
+      <div class="nav-item active"><svg class="icon"><use href="#i-grid"/></svg>Audit Log</div>
+      <div class="nav-item"><svg class="icon"><use href="#i-doc"/></svg>Loan Decisions</div>
+      <div class="nav-item"><svg class="icon"><use href="#i-shield"/></svg>Integrity Checks</div>
+    </nav>
+    <div class="sidebar-footer"><div class="nav-item"><svg class="icon"><use href="#i-logout"/></svg>Logout</div></div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <div class="topbar-left"><span class="breadcrumb">Audit / Log</span><h1 class="page-title">Auditor Dashboard</h1></div>
+      <div class="topbar-right"><div class="user-chip"><div class="avatar">FN</div><div class="user-meta"><span class="user-name">Farah Nadeem</span><span class="user-role">Auditor</span></div></div></div>
+    </header>
+    <main class="content">
+      <div class="card" style="margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div class="stat-icon"><svg class="icon"><use href="#i-shield"/></svg></div>
+          <div><h4 style="font-size:13.5px;">Audit Chain Integrity</h4><p style="font-size:12px;color:var(--g3);">Last verified 6 Dec 2026, 09:12 AM — 4,812 entries checked</p></div>
+        </div>
+        <span class="badge badge-approved"><svg><use href="#i-check"/></svg>Chain Intact</span>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Recent Log Entries</h3><button class="btn btn-secondary btn-sm">Export CSV</button></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Timestamp</th><th>Actor</th><th>Action</th><th>Target</th><th>Result</th></tr></thead>
+            <tbody>
+              <tr><td>06 Dec, 09:02</td><td>M. Tariq</td><td class="cell-main">loan.decision.approve</td><td>LN-2291</td><td><span class="badge badge-approved">Success</span></td></tr>
+              <tr><td>06 Dec, 08:47</td><td>System</td><td class="cell-main">login.success</td><td>user_1042</td><td><span class="badge badge-approved">Success</span></td></tr>
+              <tr><td>05 Dec, 22:13</td><td>Unknown</td><td class="cell-main">login.failed</td><td>user_3391</td><td><span class="badge badge-rejected">Blocked</span></td></tr>
+              <tr><td>05 Dec, 17:30</td><td>S. Qureshi</td><td class="cell-main">record.access</td><td>customer_228</td><td><span class="badge badge-approved">Success</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+</div>
+
+<!-- ======================================================= -->
+<!-- IT ADMINISTRATOR DASHBOARD                               -->
+<!-- ======================================================= -->
+<div id="page-admin" class="page">
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark">V</div><span class="brand-name">VEYRA</span></div>
+    <div class="nav-group-label">Administration</div>
+    <nav>
+      <div class="nav-item active"><svg class="icon"><use href="#i-grid"/></svg>Overview</div>
+      <div class="nav-item"><svg class="icon"><use href="#i-user"/></svg>User Management</div>
+      <div class="nav-item"><svg class="icon"><use href="#i-shield"/></svg>Security Settings</div>
+      <div class="nav-item"><svg class="icon"><use href="#i-doc"/></svg>System Logs</div>
+    </nav>
+    <div class="sidebar-footer"><div class="nav-item"><svg class="icon"><use href="#i-logout"/></svg>Logout</div></div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <div class="topbar-left"><span class="breadcrumb">Administration / Overview</span><h1 class="page-title">IT Administrator</h1></div>
+      <div class="topbar-right"><div class="user-chip"><div class="avatar">OB</div><div class="user-meta"><span class="user-name">Omar Baig</span><span class="user-role">IT Admin</span></div></div></div>
+    </header>
+    <main class="content">
+      <div class="stat-grid" style="grid-template-columns:repeat(3,1fr);">
+        <div class="stat-card"><span class="stat-label">Active Users</span><span class="stat-value">312</span></div>
+        <div class="stat-card"><span class="stat-label">Locked Accounts</span><span class="stat-value">3</span></div>
+        <div class="stat-card"><span class="stat-label">MFA Adoption</span><span class="stat-value">96%</span></div>
+      </div>
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-head"><h3>User Accounts</h3><button class="btn btn-primary btn-sm"><svg class="icon" style="width:14px;height:14px;"><use href="#i-plus"/></svg>Add User</button></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Name</th><th>Role</th><th>Status</th><th>Last Login</th><th></th></tr></thead>
+            <tbody>
+              <tr><td class="cell-main">M. Tariq</td><td>Loan Officer</td><td><span class="badge badge-approved">Active</span></td><td>06 Dec, 08:40</td><td><button class="btn btn-ghost btn-sm">Manage</button></td></tr>
+              <tr><td class="cell-main">Farah Nadeem</td><td>Auditor</td><td><span class="badge badge-approved">Active</span></td><td>06 Dec, 07:58</td><td><button class="btn btn-ghost btn-sm">Manage</button></td></tr>
+              <tr><td class="cell-main">user_3391</td><td>Customer</td><td><span class="badge badge-rejected">Locked</span></td><td>05 Dec, 22:13</td><td><button class="btn btn-ghost btn-sm">Unlock</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Security Settings</h3></div>
+        <div class="toggle-row"><span>Require MFA for all staff accounts</span><div class="switch on"></div></div>
+        <div class="toggle-row"><span>Force password reset every 90 days</span><div class="switch on"></div></div>
+        <div class="toggle-row"><span>Allow customer login without MFA</span><div class="switch"></div></div>
+        <button class="btn btn-secondary btn-sm" style="margin-top:14px;" onclick="document.getElementById('demoModal').classList.add('open')">Rotate Audit Key</button>
+      </div>
+    </main>
+  </div>
+</div>
+</div>
+
+<!-- ======================================================= -->
+<!-- MODAL (component demo)                                   -->
+<!-- ======================================================= -->
+<div class="modal-overlay" id="demoModal">
+  <div class="modal">
+    <div class="modal-head"><h3>Rotate Audit Key?</h3><svg class="icon" style="cursor:pointer;" onclick="document.getElementById('demoModal').classList.remove('open')"><use href="#i-x"/></svg></div>
+    <p style="font-size:13px;color:var(--g3);">This creates a new signing key for future audit entries. Previous entries remain verifiable under their original key version. This action is logged.</p>
+    <div class="modal-foot">
+      <button class="btn btn-secondary" onclick="document.getElementById('demoModal').classList.remove('open')">Cancel</button>
+      <button class="btn btn-primary" onclick="document.getElementById('demoModal').classList.remove('open')">Confirm Rotation</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Preview tab switching
+  document.querySelectorAll('.ps-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.ps-btn').forEach(b=>b.classList.remove('active'));
+      document.querySelectorAll('.page').forEach(p=>p.classList.remove('active-page'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.target).classList.add('active-page');
+      window.scrollTo({top:0, behavior:'instant'});
+    });
+  });
+
+  function togglePass(id, iconEl){
+    const input = document.getElementById(id);
+    input.type = input.type === 'password' ? 'text' : 'password';
+  }
+
+  // Close notification panel on outside click
+  document.addEventListener('click', (e)=>{
+    const panel = document.getElementById('notifPanel');
+    if(panel && panel.classList.contains('open') && !e.target.closest('.topbar-right')){
+      panel.classList.remove('open');
+    }
+  });
+</script>
+</body>
+</html>
