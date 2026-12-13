@@ -5,6 +5,7 @@ from bson import ObjectId
 
 from app.database import db
 from app.schemas import UserCreate, UserUpdate
+from app.security.password import hash_password
 
 router = APIRouter(
     prefix="/users",
@@ -13,16 +14,22 @@ router = APIRouter(
 
 users_collection = db["users"]
 
-
-# Create a new user
+# Create a new customer account
 @router.post("/")
 def create_user(user: UserCreate):
 
-    user_data = user.model_dump()
+    user_data = user.model_dump(exclude={"password"})
 
-    user_data["password_hash"] = "PHASE1_PLACEHOLDER_NOT_A_REAL_HASH"
+    # Hash the password using Argon2id
+    user_data["password_hash"] = hash_password(user.password)
+
+    # Assign customer role automatically
+    user_data["role"] = "customer"
+
+    # Initialize account security fields
     user_data["totp_secret_encrypted"] = None
-    user_data["failed_login_attempts"] = 0
+    user_data["failed_login_count"] = 0
+    user_data["locked_until"] = None
     user_data["is_active"] = True
     user_data["session_version"] = 0
     user_data["created_at"] = datetime.now(timezone.utc)
@@ -41,7 +48,6 @@ def create_user(user: UserCreate):
         "user_id": str(result.inserted_id)
     }
 
-
 # Retrieve all users
 @router.get("/")
 def get_all_users():
@@ -51,6 +57,7 @@ def get_all_users():
     for user in users:
         user["_id"] = str(user["_id"])
         user.pop("password_hash", None)
+        user.pop("password", None)
         user.pop("totp_secret_encrypted", None)
 
     return users
@@ -78,6 +85,7 @@ def get_user_by_id(user_id: str):
 
     user["_id"] = str(user["_id"])
     user.pop("password_hash", None)
+    user.pop("password", None)
     user.pop("totp_secret_encrypted", None)
 
     return user
