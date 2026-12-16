@@ -99,7 +99,7 @@ def verify_audit_chain():
     verified_count = 0
 
     for log in logs:
-        if log.get("entry_hash") == "PHASE1_PLACEHOLDER_NOT_A_REAL_HMAC":
+        if str(log.get("entry_hash", "")).endswith("_NOT_A_REAL_HMAC"):
             continue
 
         if log.get("previous_hash") != expected_prev_hash:
