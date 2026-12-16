@@ -3,7 +3,9 @@ from datetime import datetime, timezone
 from bson import ObjectId
 
 from app.database import db
-from app.schemas import LoanCreate, LoanUpdate
+from app.schemas import LoanCreate, LoanUpdate, LoanDecisionRequest
+from app.security.signatures import sign_decision, verify_decision
+from app.security.key_management import load_private_key, load_public_key
 
 router = APIRouter(
     prefix="/loans",
@@ -128,4 +130,96 @@ def delete_loan(loan_id: str):
     return {
         "message": "Loan application deleted successfully",
         "loan_id": loan_id
+    }
+
+
+# Record and sign a loan decision
+@router.post("/{loan_id}/decide")
+def decide_loan(loan_id: str, payload: LoanDecisionRequest):
+
+    if not ObjectId.is_valid(loan_id):
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid loan ID"
+        )
+
+    loan = loans_collection.find_one({"_id": ObjectId(loan_id)})
+    if loan is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Loan application not found"
+        )
+
+    decision_timestamp = datetime.now(timezone.utc).isoformat()
+    decision_record = {
+        "loan_id": loan_id,
+        "decision": payload.decision,
+        "officer_id": payload.officer_id,
+        "decision_timestamp": decision_timestamp,
+        "decision_comment": payload.decision_comment,
+    }
+    signature = sign_decision(decision_record, load_private_key())
+
+    loans_collection.update_one(
+        {"_id": ObjectId(loan_id)},
+        {
+            "$set": {
+                "status": payload.decision,
+                "decision": payload.decision,
+                "officer_id": payload.officer_id,
+                "decision_comment": payload.decision_comment,
+                "decision_timestamp": decision_timestamp,
+                "decision_signature": signature,
+            }
+        },
+    )
+
+    return {
+        "message": "Loan decision recorded and signed successfully",
+        "loan_id": loan_id,
+        "decision": payload.decision,
+        "officer_id": payload.officer_id,
+        "decision_timestamp": decision_timestamp,
+        "decision_comment": payload.decision_comment,
+        "decision_signature": signature,
+    }
+
+
+# Verify a signed loan decision
+@router.get("/{loan_id}/verify-signature")
+def verify_loan_signature(loan_id: str):
+
+    if not ObjectId.is_valid(loan_id):
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid loan ID"
+        )
+
+    loan = loans_collection.find_one({"_id": ObjectId(loan_id)})
+    if loan is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Loan application not found"
+        )
+
+    if loan.get("decision_signature") is None:
+        raise HTTPException(
+            status_code=400,
+            detail="Loan decision has not been signed yet"
+        )
+
+    decision_record = {
+        "loan_id": loan_id,
+        "decision": loan.get("decision"),
+        "officer_id": loan.get("officer_id"),
+        "decision_timestamp": loan.get("decision_timestamp"),
+        "decision_comment": loan.get("decision_comment"),
+    }
+    is_valid = verify_decision(decision_record, loan["decision_signature"], load_public_key())
+
+    return {
+        "loan_id": loan_id,
+        "signature_valid": is_valid,
+        "decision": loan.get("decision"),
+        "officer_id": loan.get("officer_id"),
     }
