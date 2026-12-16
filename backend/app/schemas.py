@@ -55,8 +55,10 @@ class CustomerProfileCreate(BaseModel):
     full_name: str = Field(min_length=2, max_length=100)
     phone_number: str = Field(min_length=7, max_length=20)
     address: str = Field(min_length=5, max_length=250)
+    national_id: str = Field(default="00000-0000000-0", min_length=5, max_length=30)
+    income: float | str = Field(default="0")
 
-    @field_validator("user_id", "full_name", "phone_number", "address", mode="before")
+    @field_validator("user_id", "full_name", "phone_number", "address", "national_id", mode="before")
     @classmethod
     def strip_whitespace(cls, value):
         if isinstance(value, str):
@@ -68,8 +70,10 @@ class CustomerProfileUpdate(BaseModel):
     full_name: str | None = Field(default=None, min_length=2, max_length=100)
     phone_number: str | None = Field(default=None, min_length=7, max_length=20)
     address: str | None = Field(default=None, min_length=5, max_length=250)
+    national_id: str | None = Field(default=None, min_length=5, max_length=30)
+    income: float | str | None = Field(default=None)
 
-    @field_validator("full_name", "phone_number", "address", mode="before")
+    @field_validator("full_name", "phone_number", "address", "national_id", mode="before")
     @classmethod
     def strip_whitespace(cls, value):
         if isinstance(value, str):
@@ -80,3 +84,9 @@ class AuditLogCreate(BaseModel):
     actor_id: str
     action: str = Field(min_length=1)
     target_id: str
+
+
+class LoanDecisionRequest(BaseModel):
+    officer_id: str = Field(min_length=1)
+    decision: Literal["approved", "rejected"]
+    decision_comment: str = Field(min_length=3, max_length=500)
